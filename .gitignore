@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env.local
+.env
+__pycache__/
+*.pyc
+check.log
+vacancies.md
+analyses.json
+
+node_modules

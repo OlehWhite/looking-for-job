@@ -1,6 +1,6 @@
 # Job Search Automation
 
-Автоматизований пошук вакансій з AI-аналізом та веб-дашбордом.
+Автоматизований пошук вакансій з AI-аналізом та веб-дашбордом на **Next.js + TypeScript**.
 
 <img width="855" height="585" alt="image" src="https://github.com/user-attachments/assets/68352b33-3946-483f-be53-8d3d77421b20" />
 
@@ -13,137 +13,57 @@
 - Автоматично пропускає нерелевантні вакансії (скор <= 2)
 - Безкоштовно: використовує Groq API (Llama 3.3 70B) для аналізу
 
-## Швидкий старт (5 хвилин)
+## Швидкий старт (Next.js + Node) (5 хвилин)
 
-### 1. Клонуйте та відредагуйте конфіг
+### 1. Встановіть залежності
 
 ```bash
 git clone https://github.com/denysosadchyi/job-searcher.git ~/job-search
 cd ~/job-search
-nano config.py    # <-- Впишіть СВІЙ профіль, ключові слова, зарплату тощо
+npm i
 ```
 
-### 2. Отримайте безкоштовний Groq API ключ
+### 2. (Опційно) Додайте Groq API ключ
 
 1. Зареєструйтесь на https://console.groq.com
 2. Створіть API ключ
-3. Впишіть його в `config.py` → `GROQ_API_KEY`
+3. Скопіюйте `.env.example` в `.env.local` і впишіть `GROQ_API_KEY`
 
-### 3. Запустіть налаштування
-
-```bash
-python3 setup.py
-```
-
-Це створить:
-- `profile.md` з вашого конфігу
-- `vacancies.md` з пошуковими URL
-- Запропонує налаштувати systemd (веб-сервер) та cron (автоперевірка)
-
-### 4. Перший запуск
+### 3. Запустіть дев-сервер
 
 ```bash
-python3 check_new.py     # Знайти вакансії
-python3 analyze_new.py   # Проаналізувати AI
+npm run dev
 ```
+
+### 4. Оновіть вакансії
+
+В UI натисніть кнопку **"Оновити"** — це запустить скрапінг і (якщо є `GROQ_API_KEY`) AI-аналіз.
 
 ### 5. Відкрийте дашборд
 
 ```
-http://IP_ВАШОГО_СЕРВЕРА:8080
+http://localhost:8080
 ```
 
-## Що змінити в config.py
+## Налаштування
 
-| Секція | Що змінити |
-|---|---|
-| `PROFILE` | Ваше ім'я, цільова роль, досвід, діапазон зарплати |
-| `TARGET` | Що шукаєте (буллет-поінти) |
-| `NOT_INTERESTED` | Що не цікавить |
-| `FIT_CRITERIA` | Таблиця скорингу для AI |
-| `KEY_EXPERIENCE` | Ваші досягнення для порівняння |
-| `SEARCH_KEYWORDS` | Пошукові запити для job-бордів |
-| `TITLE_KEYWORDS` | Слова, які мають бути в назві вакансії |
-| `SOURCES` | URL job-бордів (змініть пошукові запити!) |
-| `GROQ_API_KEY` | Ваш безкоштовний ключ з console.groq.com |
+- **Профіль/критерії/джерела**: `src/lib/appConfig.ts` (і частково `src/lib/config.ts`)
+- **Groq ключ**: `.env.local` (див. `.env.example`)
 
 ## Структура файлів
 
 ```
 job-search/
-  config.py          # <-- ВАШІ налаштування (редагуйте це!)
-  setup.py           # Запустити раз після редагування конфігу
-  app.py             # Веб-сервер (Flask)
-  index.html         # UI дашборду
-  check_new.py       # Скрапер вакансій (cron)
-  analyze_new.py     # AI аналізатор (Groq)
-  profile.md         # Автогенерований з конфігу
+  src/               # Next.js app (UI + API)
+  .env.local         # (локально) GROQ_API_KEY
   vacancies.md       # Список вакансій (оновлюється автоматично)
   analyses.json      # Результати AI аналізу
   check.log          # Лог скрапера
 ```
 
-## Приклади config.py для різних ролей
-
-### Python Developer
-```python
-SEARCH_KEYWORDS = ["python developer", "backend developer", "django"]
-TITLE_KEYWORDS = ["python", "backend", "django", "developer"]
-SOURCES = {
-    "Djinni": {"enabled": True, "url": "https://djinni.co/jobs/keyword-python/"},
-    "DOU": {"enabled": True, "url": "https://jobs.dou.ua/vacancies/?search=Python+Developer"},
-    "Work.ua": {"enabled": True, "url": "https://www.work.ua/en/jobs-python+developer/"},
-}
-```
-
-### UI/UX Designer
-```python
-SEARCH_KEYWORDS = ["ux designer", "ui designer", "product designer"]
-TITLE_KEYWORDS = ["design", "ux", "ui", "product design"]
-SOURCES = {
-    "Djinni": {"enabled": True, "url": "https://djinni.co/jobs/keyword-ui_ux/"},
-    "DOU": {"enabled": True, "url": "https://jobs.dou.ua/vacancies/?search=UI/UX+Designer"},
-    "Work.ua": {"enabled": True, "url": "https://www.work.ua/en/jobs-ui+ux+designer/"},
-}
-```
-
-### DevOps Engineer
-```python
-SEARCH_KEYWORDS = ["devops", "sre", "platform engineer"]
-TITLE_KEYWORDS = ["devops", "sre", "platform", "infrastructure", "cloud"]
-SOURCES = {
-    "Djinni": {"enabled": True, "url": "https://djinni.co/jobs/keyword-devops/"},
-    "DOU": {"enabled": True, "url": "https://jobs.dou.ua/vacancies/?search=DevOps"},
-    "Work.ua": {"enabled": True, "url": "https://www.work.ua/en/jobs-devops/"},
-}
-```
-
-### Data Analyst
-```python
-SEARCH_KEYWORDS = ["data analyst", "bi analyst", "analytics"]
-TITLE_KEYWORDS = ["data", "analyst", "analytics", "bi"]
-SOURCES = {
-    "Djinni": {"enabled": True, "url": "https://djinni.co/jobs/keyword-data+analyst/"},
-    "DOU": {"enabled": True, "url": "https://jobs.dou.ua/vacancies/?search=Data+Analyst"},
-    "Work.ua": {"enabled": True, "url": "https://www.work.ua/en/jobs-data+analyst/"},
-}
-```
-
-### Project Manager
-```python
-SEARCH_KEYWORDS = ["project manager", "product manager", "scrum master"]
-TITLE_KEYWORDS = ["project", "product", "manager", "scrum", "agile"]
-SOURCES = {
-    "Djinni": {"enabled": True, "url": "https://djinni.co/jobs/keyword-project+manager/"},
-    "DOU": {"enabled": True, "url": "https://jobs.dou.ua/vacancies/?search=Project+Manager"},
-    "Work.ua": {"enabled": True, "url": "https://www.work.ua/en/jobs-project+manager/"},
-}
-```
-
 ## Вимоги
 
-- Python 3.8+
-- Flask (`pip install flask`)
+- Node.js 20+
 - Groq API ключ (безкоштовно: https://console.groq.com)
 - Linux сервер (рекомендовано Ubuntu) для моніторингу 24/7
   - Також працює на Mac/Windows для ручного запуску
@@ -151,17 +71,11 @@ SOURCES = {
 ## Ручні команди
 
 ```bash
-# Перевірити нові вакансії зараз
-python3 check_new.py
+# Запуск дев-сервера
+npm run dev
 
-# Проаналізувати непроаналізовані вакансії
-python3 analyze_new.py
-
-# Запустити веб-сервер вручну
-python3 app.py
-
-# Переглянути логи
-tail -f check.log
+# (опційно) форс-оновлення вакансій через API
+curl -X POST http://localhost:8080/api/refresh
 ```
 
 ## Як це працює
@@ -173,7 +87,7 @@ tail -f check.log
        │                  │                   │
        └──────────────────┼───────────────────┘
                           │
-                   check_new.py (cron кожні 2 год)
+                   /api/refresh (cron/кнопка "Оновити")
                           │
                    ┌──────▼──────┐
                    │ Groq API    │ AI аналіз (безкоштовно)
@@ -187,12 +101,8 @@ tail -f check.log
               └─────┬─────┘
                     │
               ┌─────▼─────┐
-              │  app.py   │ Flask веб-сервер
+              │ Next.js   │ UI + API server
               │  :8080    │
-              └─────┬─────┘
-                    │
-              ┌─────▼─────┐
-              │ index.html│ Mobile-first дашборд
               └───────────┘
 ```
 
@@ -293,3 +203,6 @@ Bot token: [ТОКЕН], Chat ID: [ID].
 ## Ліцензія
 
 MIT. Використовуйте вільно.
+#   l o o k i n g - f o r - j o b  
+ #   l o o k i n g - f o r - j o b  
+ 
